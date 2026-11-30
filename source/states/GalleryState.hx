@@ -86,6 +86,7 @@ class GalleryState extends MusicBeatState
 		playMenuSong();
 		backend.Achievements.unlock("sillyDoodles");
 		super.create();
+		addMobileMenu();
 
 		var bg:FlxSprite = new FlxSprite(0, 0, Paths.image('gallery/menu/room'));
 		bg.setGraphicSize(FlxG.width, FlxG.height); bg.updateHitbox();
@@ -179,6 +180,11 @@ class GalleryState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
+		if (arrowLeft?.visible) touchTap(arrowLeft, 'ui_left');
+		if (arrowRight?.visible) touchTap(arrowRight, 'ui_right');
+		if (arrowUp?.visible) touchTap(arrowUp, 'ui_up');
+		if (arrowDown?.visible) touchTap(arrowDown, 'ui_down');
+
 		var left:Bool = false;
 		if ((left = controls.UI_LEFT_P) || controls.UI_RIGHT_P)
 		{

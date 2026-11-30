@@ -195,6 +195,7 @@ class FreeplayState extends MusicBeatState
 		changeSelection();
 		updateTexts();
 		super.create();
+		addMobileMenu();
 	}
 
 	override function closeSubState()
@@ -249,6 +250,12 @@ class FreeplayState extends MusicBeatState
 
 		if (!player.playingMusic)
 		{
+			touchList(grpSongs.members, curSelected, function(change:Int)
+			{
+				changeSelection(change);
+				holdTime = 0;
+			});
+
 			scoreText.text = Language.getPhrase('personal_best', 'PERSONAL BEST: {1} ({2}%)', [lerpScore, ratingSplit.join('.')]);
 			positionHighscore();
 			

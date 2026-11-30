@@ -197,6 +197,7 @@ class StoryMenuState extends MusicBeatState
 		changeDifficulty();
 
 		super.create();
+		addMobileMenu();
 	}
 
 	override function closeSubState() {
@@ -232,6 +233,15 @@ class StoryMenuState extends MusicBeatState
 
 		if (!movedBack && !selectedWeek)
 		{
+			touchList(grpWeekText.members, curWeek, function(change:Int)
+			{
+				changeWeek(change);
+				changeDifficulty();
+				FlxG.sound.play(Paths.sound('scrollMenu'));
+			});
+			touchTap(leftArrow, 'ui_left');
+			touchTap(rightArrow, 'ui_right');
+
 			var changeDiff = false;
 			if (controls.UI_UP_P)
 			{

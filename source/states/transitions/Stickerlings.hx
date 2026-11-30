@@ -40,7 +40,7 @@ class Stickerlings extends flixel.FlxSubState
 
 		switch (__data.cameraMode)
 		{
-			case TOP: camera = FlxG.cameras.list[FlxG.cameras.list.length - 1];
+			case TOP: camera = CoolUtil.topCamera();
 			case DEFAULT: camera = _parentState.camera;
 			case NEW:
 				if (!__customCamInitialized)

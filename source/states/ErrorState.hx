@@ -1,6 +1,6 @@
 package states;
 
-class ErrorState extends FlxTransitionableState
+class ErrorState extends MusicBeatState
 {
 	public var acceptCallback:Void->Void;
 	public var backCallback:Void->Void;
@@ -29,6 +29,7 @@ class ErrorState extends FlxTransitionableState
 	override function create()
 	{
 		super.create();
+		addMobileMenu(backCallback != null);
 
 		var bg = new FlxSprite(0, 0, Paths.image('menuBG'));
 		bg.color = FlxColor.GRAY;
@@ -47,6 +48,7 @@ class ErrorState extends FlxTransitionableState
 
 	override function update(elapsed:Float)
 	{
+		touchTap('accept');
 		if (Controls.instance.ACCEPT && acceptCallback != null) acceptCallback();
 		if (Controls.instance.BACK && backCallback != null) backCallback();
 

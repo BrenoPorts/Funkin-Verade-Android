@@ -59,6 +59,7 @@ class Main extends Sprite
 	{
 		super();
 
+		#if android Sys.setCwd(mobile.StorageUtil.getStoragePath()); #end
 		#if (cpp && windows) backend.Native.fixScaling(); #end
 
 		FlxG.save.bind('funkin', CoolUtil.getSavePath());
@@ -158,11 +159,20 @@ class Main extends Sprite
 		final trueInitialState:InitialState = states.editors.ChartingState;
 		#else
 		final initialState:InitialState = FlxG.save.data.flashing != null ? states.TitleState : () -> new states.FlashingState(states.TitleState);
+		#if android
+		final trueInitialState:InitialState = mobile.StorageUtil.needsCopy() ? () -> new mobile.CopyState(initialState.toNextState()) : initialState;
+		#else
 		final trueInitialState:InitialState = #if CHECK_FOR_UPDATES updateWarn ? () -> new states.OutdatedState(initialState) : #end initialState;
+		#end
 		#end
 		FlxTransitionableState.skipNextTransIn = true;
 		addChild(new FlxGame(0, 0, trueInitialState, 60, 60, true, FlxG.save.data.fullscreen));
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
+		#if mobile mobile.MobileInput.init(); #end
+		#if android
+		androidmanager.view.Window.keepScreenOn = true;
+		androidmanager.view.Window.immersive = true;
+		#end
 
 		fpsVar = new FPSCounter(10, 3);
 		addChild(fpsVar);

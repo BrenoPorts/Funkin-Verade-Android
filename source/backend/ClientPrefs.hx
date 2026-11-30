@@ -74,6 +74,8 @@ import states.TitleState;
 	public var discordRPC:Bool = true;
 	public var loadingScreen:Bool = true;
 	public var language:String = 'pt-BR';
+	public var hitboxAlpha:Float = 0.3;
+	public var pauseButtonAlpha:Float = 1;
 }
 
 class ClientPrefs {

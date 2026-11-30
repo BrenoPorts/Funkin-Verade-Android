@@ -22,6 +22,102 @@ class MusicBeatState extends flixel.addons.transition.FlxTransitionableState
 
 	var _psychCameraInitialized:Bool = false;
 
+	#if mobile
+	public var hitbox:mobile.Hitbox;
+	public var backButton:mobile.MobileButton;
+	public var pauseButton:mobile.MobileButton;
+	public var mobileCamera:FlxCamera;
+
+	function getMobileCamera():FlxCamera
+	{
+		if (mobileCamera == null || !FlxG.cameras.list.contains(mobileCamera))
+			mobileCamera = mobile.MobileControls.createCamera();
+		return mobileCamera;
+	}
+	#end
+
+	public function addMobileMenu(withBackButton:Bool = true):Void
+	{
+		#if mobile
+		mobile.MobileInput.addSwipeState(this);
+		if (withBackButton)
+			addBackButton();
+		#end
+	}
+
+	public function addBackButton():Void
+	{
+		#if mobile
+		backButton = mobile.MobileControls.createBackButton(this, getMobileCamera());
+		add(backButton);
+		#end
+	}
+
+	public function addPauseButton():Void
+	{
+		#if mobile
+		pauseButton = mobile.MobileControls.createPauseButton(this, getMobileCamera());
+		add(pauseButton);
+		#end
+	}
+
+	public function addHitbox():Void
+	{
+		#if mobile
+		hitbox = mobile.MobileControls.createHitbox(this, getMobileCamera());
+		add(hitbox);
+		#end
+	}
+
+	public function setMobileControlsVisible(value:Bool):Void
+	{
+		#if mobile
+		if (mobileCamera != null)
+			mobileCamera.visible = value;
+		#end
+	}
+
+	public function touchList(items:Array<Dynamic>, selected:Int, change:Int->Void):Void
+	{
+		#if mobile
+		mobile.MobileControls.handleList(this, cast items, selected, change);
+		#end
+	}
+
+	public function touchTap(?object:flixel.FlxBasic, key:String):Bool
+	{
+		#if mobile
+		return mobile.MobileControls.handleTap(this, object, key);
+		#else
+		return false;
+		#end
+	}
+
+	override function destroy()
+	{
+		#if mobile
+		mobile.MobileInput.removeSwipeState(this);
+		mobile.MobileControls.destroyCamera(mobileCamera);
+		mobileCamera = null;
+		hitbox = null;
+		backButton = null;
+		pauseButton = null;
+		#end
+		super.destroy();
+	}
+
+	override function openSubState(subState:flixel.FlxSubState)
+	{
+		setMobileControlsVisible(false);
+		super.openSubState(subState);
+	}
+
+	override function closeSubState()
+	{
+		super.closeSubState();
+		setMobileControlsVisible(true);
+	}
+
 	public var variables:Map<String, Dynamic> = new Map<String, Dynamic>();
 	public static function getVariables()
 		return getState().variables;

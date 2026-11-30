@@ -19,7 +19,8 @@ class OptionsState extends MusicBeatState
 		options = 
 		[
 			{id: 'gameplay', defName: 'Jogabilidade', action: () -> openSubState(new GameplaySettingsSubState())},
-			{id: 'controls', defName: 'Controles', action: () -> openSubState(new ControlsSubState())},
+			#if !mobile {id: 'controls', defName: 'Controles', action: () -> openSubState(new ControlsSubState())}, #end
+			#if mobile {id: 'mobile', defName: 'Mobile', action: () -> openSubState(new MobileSettingsSubState())}, #end
 			#if TRANSLATIONS_ALLOWED {id: 'langs', defName: 'Language (Idioma)', action: () -> openSubState(new LanguageSubState())}, #end
 			{id: 'aud_delay', defName: 'Ajustar Delay de Áudio', action: () -> FlxG.switchState(() -> new NoteOffsetState())},
 			{id: 'graphics', defName: 'Gráficos', action: () -> openSubState(new GraphicsSettingsSubState())},
@@ -57,6 +58,7 @@ class OptionsState extends MusicBeatState
 		changeSelection(0);
 		ClientPrefs.saveSettings();
 		super.create();
+		addMobileMenu();
 	}
 
 	override function closeSubState()
@@ -69,6 +71,12 @@ class OptionsState extends MusicBeatState
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+
+		touchList(grpOptions.members, curSelected, function(change:Int)
+		{
+			FlxG.sound.play(Paths.sound('scrollMenu'));
+			changeSelection(change);
+		});
 
 		if (controls.UI_UP_P)
 		{

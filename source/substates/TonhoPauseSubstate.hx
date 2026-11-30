@@ -50,7 +50,7 @@ class TonhoPauseSubstate extends MusicBeatSubstate
 
 	public function new(?camera:FlxCamera)
 	{
-		camera ??= FlxG.cameras.list[FlxG.cameras.list.length - 1];
+		camera ??= CoolUtil.topCamera();
 		this.camera = camera;
 
 		options = 
@@ -149,6 +149,7 @@ class TonhoPauseSubstate extends MusicBeatSubstate
 		add(pauseTxt);
 
 		changeSelection(0);
+		addMobileMenu(false);
 	}	
 
 	function createTextsFrom(options:Array<OneOfTwo<TextOpt, FlxText>>)
@@ -187,6 +188,7 @@ class TonhoPauseSubstate extends MusicBeatSubstate
 	override function update(elapsed:Float)
 	{
 		__secondsPaused += elapsed;
+		if (textGrp != null && __secondsPaused > 0.1) touchList(textGrp.members, curSelected, changeSelection);
 		if (controls.UI_UP_P || controls.UI_DOWN_P) changeSelection(1 * (controls.UI_UP_P ? -1 : 1));
 		if (controls.ACCEPT && __secondsPaused > 0.1) options[curSelected].action();
 

@@ -104,6 +104,7 @@ class NoteOffsetState extends MusicBeatState
 
 		updateNoteDelay();
 		super.create();
+		addMobileMenu();
 	}
 
 	override function update(elapsed:Float)

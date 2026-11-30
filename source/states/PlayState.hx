@@ -624,6 +624,8 @@ class PlayState extends MusicBeatState
 		splash.alpha = 0.0001; //cant make it invisible or it won't allow precaching
 
 		super.create();
+		addHitbox();
+		addPauseButton();
 		Paths.clearUnusedMemory();
 
 		cacheCountdown();
@@ -1622,6 +1624,15 @@ class PlayState extends MusicBeatState
 	{
 		super.onFocusLost();
 		if (!paused && health > 0) resetRPC();
+	}
+	#end
+
+	#if (mobile && !DISCORD_ALLOWED)
+	override function onFocusLost()
+	{
+		super.onFocusLost();
+		if (!paused && canPause && startedCountdown && !endingSong && subState == null)
+			mobile.MobileInput.inject('pause');
 	}
 	#end
 
@@ -2759,6 +2770,13 @@ class PlayState extends MusicBeatState
 				if(pressArray[i] && strumsBlocked[i] != true)
 					keyPressed(i);
 
+		#if mobile
+		if (hitbox != null)
+			for (i in 0...keysArray.length)
+				if (hitbox.justPressed(i) && strumsBlocked[i] != true)
+					keyPressed(i);
+		#end
+
 		if (startedCountdown && generatedMusic && !inCutscene)
 		{
 			for (n in notes) // I can't do a filter here, that's kinda awesome
@@ -2776,6 +2794,13 @@ class PlayState extends MusicBeatState
 			for (i in 0...releaseArray.length)
 				if(releaseArray[i] || strumsBlocked[i] == true)
 					keyReleased(i);
+
+		#if mobile
+		if (hitbox != null)
+			for (i in 0...keysArray.length)
+				if (hitbox.justReleased(i))
+					keyReleased(i);
+		#end
 	}
 
 	function noteMiss(daNote:Note) { //You didn't hit the key and let it go offscreen, also used by Hurt Notes

@@ -48,7 +48,7 @@ class CutsceneHandler extends FlxBasic
 			skipSprite.x = FlxG.width - (skipSprite.width + 80);
 			skipSprite.y = FlxG.height - (skipSprite.height + 72);
 			skipSprite.amount = 0;
-			skipSprite.cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+			skipSprite.cameras = [CoolUtil.topCamera()];
 			FlxG.state.add(skipSprite);
 		}
 	}
@@ -74,7 +74,7 @@ class CutsceneHandler extends FlxBasic
 		
 		if(_canSkip && cutsceneTime > 0.1)
 		{
-			if(Controls.instance.pressed('accept'))
+			if(Controls.instance.pressed('accept') #if mobile || mobile.MobileInput.anyTouchPressed() #end)
 				holdingTime = Math.max(0, Math.min(_timeToSkip, holdingTime + elapsed));
 			else if (holdingTime > 0)
 				holdingTime = Math.max(0, FlxMath.lerp(holdingTime, -0.1, FlxMath.bound(elapsed * 3, 0, 1)));

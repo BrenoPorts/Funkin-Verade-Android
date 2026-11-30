@@ -24,6 +24,7 @@ class FlashingState extends flixel.FlxState
 	{
 		FlxG.mouse.visible = false;
 		super.create();
+		#if mobile mobile.MobileInput.addSwipeState(this); #end
 
 		texts = new FlxTypedGroup<FlxText>();
 		add(texts);
@@ -65,6 +66,14 @@ class FlashingState extends flixel.FlxState
 			return;
 		}
 		
+		#if mobile
+		mobile.MobileControls.handleList(this, cast [null, texts.members[1], texts.members[2]], curSelected, function(change:Int)
+		{
+			FlxG.sound.play(Paths.sound("scrollMenu"));
+			changeSelection(change);
+		});
+		#end
+
 		final left_p:Bool = Controls.instance.UI_LEFT_P;
 		if (left_p || Controls.instance.UI_RIGHT_P)
 		{
@@ -103,5 +112,11 @@ class FlashingState extends flixel.FlxState
 	{
 		FlxTween.num(1, 0, hidingSpeed, {onComplete: (_) -> FlxG.switchState(initialState.toNextState())}, (a) -> for (t in texts.members)
 			t.alpha = a);
+	}
+
+	override function destroy()
+	{
+		#if mobile mobile.MobileInput.removeSwipeState(this); #end
+		super.destroy();
 	}
 }

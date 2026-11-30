@@ -166,6 +166,7 @@ class TonhoCreditsState extends MusicBeatState
 		#if DISCORD_ALLOWED DiscordClient.changePresence("Checking the Team", "Credits Menu"); #end
 		playMenuSong();
 		super.create();
+		addMobileMenu();
 
 		var socials:Array<SocialMediaType> = [SocialMediaType.DISCORD, SocialMediaType.YT, SocialMediaType.TWITTER, SocialMediaType.NG];
 		for (s in socials) Paths.cacheBitmap('images/credits/socials/$s.png');
@@ -357,8 +358,11 @@ class TonhoCreditsState extends MusicBeatState
 		controllerCursor.visible = controls.controllerMode;
 		FlxG.mouse.visible = !controls.controllerMode;
 
-		var up_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_up']) || FlxG.gamepads.anyJustPressed(DPAD_UP);
-		var down_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_down']) || FlxG.gamepads.anyJustPressed(DPAD_DOWN);
+		touchTap(arrowUp, 'ui_up');
+		touchTap(arrowDown, 'ui_down');
+
+		var up_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_up']) || FlxG.gamepads.anyJustPressed(DPAD_UP) #if mobile || controls.UI_UP_P #end;
+		var down_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_down']) || FlxG.gamepads.anyJustPressed(DPAD_DOWN) #if mobile || controls.UI_DOWN_P #end;
 		if (up_p || down_p)
 		{
 			FlxG.sound.play(Paths.sound('scrollMenu'));

@@ -137,6 +137,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 
 		changeSelection();
 		reloadCheckboxes();
+		addMobileMenu();
 	}
 
 	var nextAccept:Int = 5;
@@ -144,6 +145,8 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 	var holdValue:Float = 0;
 	override function update(elapsed:Float)
 	{
+		touchList(grpOptions.members, curSelected, function(change:Int) changeSelection(change));
+
 		if (controls.UI_UP_P)
 			changeSelection(-1);
 

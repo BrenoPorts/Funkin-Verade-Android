@@ -99,6 +99,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 		changeSelection();
 		reloadCheckboxes();
+		addMobileMenu();
 	}
 
 	public function addOption(option:Option) {
@@ -125,6 +126,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			bindingKeyUpdate(elapsed);
 			return;
 		}
+
+		touchList(grpOptions.members, curSelected, function(change:Int) changeSelection(change));
 
 		if (controls.UI_UP_P)
 		{

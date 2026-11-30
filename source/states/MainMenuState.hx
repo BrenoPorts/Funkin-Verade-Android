@@ -170,6 +170,7 @@ class MainMenuState extends MusicBeatState
 		FlxG.signals.postUpdate.add(EasterEggHandler.onUpdate);
 
 		super.create();
+		addMobileMenu();
 		#if DISCORD_ALLOWED DiscordClient.changePresence("Choosing a Menu", "Menu Selection", true); #end
 
 		var bg:FlxSprite = new FlxSprite(0, 0, Paths.image('menuBG'));
@@ -306,8 +307,14 @@ class MainMenuState extends MusicBeatState
 		FlxG.mouse.visible = deivHitbox.visible && !controls.controllerMode;
 		final deivMouseCheck:Bool = !controls.controllerMode ? (FlxG.mouse.visible && FlxG.mouse.overlaps(deivHitbox) && FlxG.mouse.justPressed) : (controllerCursor.visible && controllerCursor.overlaps(deivHitbox) && controls.ACCEPT);
 
-		var up_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_up']) || FlxG.gamepads.anyJustPressed(DPAD_UP);
-		var down_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_down']) || FlxG.gamepads.anyJustPressed(DPAD_DOWN);
+		touchList(menuItems.members, curSelected, function(change:Int)
+		{
+			FlxG.sound.play(Paths.sound('scrollMenu'));
+			changeItem(change);
+		});
+
+		var up_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_up']) || FlxG.gamepads.anyJustPressed(DPAD_UP) #if mobile || controls.UI_UP_P #end;
+		var down_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_down']) || FlxG.gamepads.anyJustPressed(DPAD_DOWN) #if mobile || controls.UI_DOWN_P #end;
 		if (up_p || down_p)
 		{
 			FlxG.sound.play(Paths.sound('scrollMenu'));

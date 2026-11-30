@@ -5,6 +5,9 @@ import lime.utils.Assets as LimeAssets;
 
 class CoolUtil
 {
+	public static function topCamera():FlxCamera
+		return #if mobile mobile.MobileControls.topGameCamera() #else FlxG.cameras.list[FlxG.cameras.list.length - 1] #end;
+
 	inline public static function quantize(f:Float, snap:Float){
 		// changed so this actually works lol
 		var m:Float = Math.fround(f * snap);

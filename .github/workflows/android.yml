@@ -1,0 +1,211 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'art/**', 'LICENSE', '.vscode/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      fresh_caches:
+        description: 'Ignore every cache for this run'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HAXE_VERSION: 4.3.7
+  NDK_VERSION: r21e
+  CACHE_REV: v1
+  HXCPP_CACHE_MB: 4096
+  APK_NAME: FunkinVerade
+
+jobs:
+  build:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Prepare cache keys
+        id: keys
+        run: |
+          set -euo pipefail
+          REV="$CACHE_REV"
+          if [ "${{ github.event.inputs.fresh_caches || 'false' }}" = true ]; then
+            REV="fresh-${{ github.run_id }}"
+          fi
+          LIBS_HASH="${{ hashFiles('.github/workflows/android.yml') }}"
+          echo "rev=$REV" >> "$GITHUB_OUTPUT"
+          echo "haxelib=haxelib-$REV-${{ runner.os }}-$HAXE_VERSION-$LIBS_HASH" >> "$GITHUB_OUTPUT"
+          echo "hxcpp=hxcpp-$REV-android-$NDK_VERSION-$LIBS_HASH" >> "$GITHUB_OUTPUT"
+          echo "gradle=gradle-$REV-${{ runner.os }}" >> "$GITHUB_OUTPUT"
+          echo "HXCPP_COMPILE_CACHE=$RUNNER_TEMP/hxcpp_cache" >> "$GITHUB_ENV"
+          echo "HXCPP_COMPILE_THREADS=$(nproc)" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/hxcpp_cache"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: Setup Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          local-cache: true
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Restore Haxelibs
+        id: cache-haxelib
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/haxelib
+          key: ${{ steps.keys.outputs.haxelib }}
+
+      - name: Restore hxcpp objects
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/hxcpp_cache
+          key: ${{ steps.keys.outputs.hxcpp }}-${{ github.sha }}
+          restore-keys: |
+            ${{ steps.keys.outputs.hxcpp }}-
+            hxcpp-${{ steps.keys.outputs.rev }}-android-${{ env.NDK_VERSION }}-
+
+      - name: Restore Gradle
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.keys.outputs.gradle }}-${{ github.sha }}
+          restore-keys: |
+            ${{ steps.keys.outputs.gradle }}-
+
+      - name: Setup Haxelib
+        run: |
+          mkdir -p ~/haxelib
+          haxelib setup ~/haxelib
+
+      - name: Install Haxelibs
+        id: install
+        run: |
+          set -euo pipefail
+          REQUIRED="hxcpp lime openfl flixel flixel-addons hscript-iris tjson hxvlc flxanimate linc_luajit android-manager"
+          MISSING=""
+          for LIB in $REQUIRED; do
+            haxelib path "$LIB" > /dev/null 2>&1 || MISSING="$MISSING $LIB"
+          done
+          if [ "${{ steps.cache-haxelib.outputs.cache-hit }}" = true ] && [ -z "$MISSING" ]; then
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$MISSING" ]; then
+            echo "Installing:$MISSING"
+          fi
+          retry() {
+            for TRY in 1 2 3; do
+              "$@" && return 0
+              sleep 10
+            done
+            return 1
+          }
+          retry haxelib --quiet install hxcpp 4.3.2
+          retry haxelib --quiet install lime 8.3.2
+          retry haxelib --quiet install openfl 9.5.2
+          retry haxelib --quiet install flixel 6.2.1 --skip-dependencies
+          retry haxelib --quiet install flixel-addons 4.0.1 --skip-dependencies
+          retry haxelib --quiet install hscript-iris 1.1.3
+          retry haxelib --quiet install tjson 1.4.0
+          retry haxelib --quiet install hxvlc 2.3.2 --skip-dependencies
+          retry haxelib --quiet git flxanimate https://github.com/Dot-Stuff/flxanimate 0188d47c982913eb10fad7bd75f062ddfc680f4b
+          retry haxelib --quiet git linc_luajit https://github.com/superpowers04/linc_luajit daf0664aee99aa8b8d6bdd1eda993a1c3a399067
+          retry haxelib --quiet git android-manager https://github.com/BrenninhoTools/android-manager 5986cd6e747e8f9052e55b38adf92eb8cafd8e88
+          for LIB in $REQUIRED; do
+            haxelib path "$LIB" > /dev/null 2>&1 || { echo "::error::$LIB is missing"; exit 1; }
+          done
+          echo "installed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Save Haxelibs
+        if: steps.install.outputs.installed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/haxelib
+          key: ${{ steps.keys.outputs.haxelib }}
+
+      - name: List Haxelibs
+        run: haxelib list
+
+      - name: Configure Android
+        run: |
+          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
+          haxelib run lime config ANDROID_NDK_ROOT "${{ steps.setup-ndk.outputs.ndk-path }}"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME"
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Build
+        run: |
+          set -o pipefail
+          export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.caching=true -Dorg.gradle.parallel=true"
+          haxelib run lime build android -release -DDEMO 2>&1 | tee build.log
+
+      - name: Sign APK
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          APK="$(find export/release/android/bin/app/build/outputs/apk -name '*.apk' | head -1)"
+          test -n "$APK"
+          keytool -genkeypair -keystore ci.keystore -storepass veradeci -keypass veradeci -alias verade -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Funkin Verade"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" aligned.apk
+          mkdir -p output
+          "$BUILD_TOOLS/apksigner" sign --ks ci.keystore --ks-pass pass:veradeci --key-pass pass:veradeci --out "output/$APK_NAME.apk" aligned.apk
+          "$BUILD_TOOLS/apksigner" verify "output/$APK_NAME.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_NAME }}-Android
+          path: output/${{ env.APK_NAME }}.apk
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
+      - name: Save hxcpp objects
+        if: always() && steps.install.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/hxcpp_cache
+          key: ${{ steps.keys.outputs.hxcpp }}-${{ github.sha }}
+
+      - name: Save Gradle
+        if: always() && steps.install.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.keys.outputs.gradle }}-${{ github.sha }}

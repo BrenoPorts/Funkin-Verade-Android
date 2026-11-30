@@ -75,6 +75,7 @@ class GameOverSubstate extends MusicBeatSubstate
 		camFollow.setPosition(boyfriend.getMidpoint().x - boyfriend.cameraPosition[0], boyfriend.getMidpoint().y + boyfriend.cameraPosition[1]);
 		FlxG.sound.music.loadEmbedded(Paths.music(loopSoundName), true);
 		super.create();
+		addMobileMenu();
 	}
 
 	override function update(elapsed:Float)
@@ -89,6 +90,7 @@ class GameOverSubstate extends MusicBeatSubstate
 			return;
 		}
 
+		touchTap('accept');
 		if (controls.ACCEPT) endBullshit();
 		if (controls.BACK) exitBullshit();
 		

@@ -90,12 +90,15 @@ class LanguageSubState extends MusicBeatSubstate
 			grpLanguages.add(text);
 		}
 		changeSelected();
+		addMobileMenu();
 	}
 
 	var changedLanguage:Bool = false;
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+
+		touchList(grpLanguages.members, curSelected, function(change:Int) changeSelected(change));
 
 		var mult:Int = (FlxG.keys.pressed.SHIFT) ? 4 : 1;
 		if(controls.UI_UP_P)

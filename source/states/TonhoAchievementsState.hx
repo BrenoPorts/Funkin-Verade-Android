@@ -60,6 +60,7 @@ class TonhoAchievementsState extends MusicBeatState
 		FlxG.mouse.visible = false;
 		#if DISCORD_ALLOWED DiscordClient.changePresence("Checking Progression", "Achievements Menu"); #end
 		super.create();
+		addMobileMenu();
 
 		var bg:FlxSprite = new FlxSprite(0, 0, Paths.image('achievements/menu/bg'));
 		bg.setGraphicSize(0, FlxG.height); bg.updateHitbox();
@@ -189,6 +190,12 @@ class TonhoAchievementsState extends MusicBeatState
 			super.update(elapsed);
 			return;
 		}
+
+		touchList(achieveSprites.members, curSelected, function(change:Int)
+		{
+			FlxG.sound.play(Paths.sound('scrollMenu'));
+			changeSelection(change);
+		});
 
 		if (controls.UI_LEFT_P || controls.UI_RIGHT_P)
 		{
