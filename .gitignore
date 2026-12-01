@@ -25,3 +25,4 @@ dump/
 !.vscode/extensions.json
 art/build_html.bat
 art/build_html-debug.bat
+__pycache__/
