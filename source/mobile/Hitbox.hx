@@ -26,7 +26,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 
 		var laneWidth:Int = Std.int(FlxG.width / 4);
 		var colors:Array<FlxColor> = [0xFFC24B99, 0xFF00FFFF, 0xFF12FA05, 0xFFF9393F];
-		var pressedAlpha:Float = ClientPrefs.data.hitboxAlpha;
+		var pressedAlpha:Float = ClientPrefs.data.invisibleHitbox ? 0 : 0.3;
 		for (i in 0...KEYS.length)
 		{
 			var width:Int = i == KEYS.length - 1 ? FlxG.width - laneWidth * i : laneWidth;

@@ -42,6 +42,9 @@ class AppleZoomTransition extends flixel.FlxSubState
 			trans = null;
 		});
 
+		if (trans != null && (trans.frames == null || trans.frames.frames == null || trans.graphic == null || trans.graphic.isDestroyed))
+			trans = null;
+
 		if (trans != null)
 		{
 			trace("recycled trans");
@@ -71,5 +74,12 @@ class AppleZoomTransition extends flixel.FlxSubState
 			if (!transIn) camera.fade(0.001);
 			closeCallback();
 		});
+	}
+
+	override function destroy()
+	{
+		if (trans != null && members.contains(trans))
+			remove(trans, true);
+		super.destroy();
 	}
 }

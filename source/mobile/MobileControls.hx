@@ -51,7 +51,7 @@ class MobileControls
 		var button:MobileButton = new MobileButton('pauseButton', 'pause', 'pause', 0.9);
 		button.owner = owner;
 		button.setPosition(FlxG.width - button.width - MARGIN, MARGIN);
-		button.alpha = ClientPrefs.data.pauseButtonAlpha;
+		button.alpha = ClientPrefs.data.invisiblePauseButton ? 0 : 1;
 		button.cameras = [camera];
 		return button;
 	}
