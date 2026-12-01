@@ -14,7 +14,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -138,7 +138,7 @@ jobs:
           retry haxelib --quiet install hxvlc 2.3.2 --skip-dependencies
           retry haxelib --quiet git flxanimate https://github.com/Dot-Stuff/flxanimate 0188d47c982913eb10fad7bd75f062ddfc680f4b
           retry haxelib --quiet git linc_luajit https://github.com/superpowers04/linc_luajit daf0664aee99aa8b8d6bdd1eda993a1c3a399067
-          retry haxelib --quiet git android-manager https://github.com/BrenninhoTools/android-manager 5986cd6e747e8f9052e55b38adf92eb8cafd8e88
+          retry haxelib --quiet git android-manager https://github.com/MultiSliceCrew/android-manager cd2b82541608382a49364baf687cf3f0cc831041
           for LIB in $REQUIRED; do
             haxelib path "$LIB" > /dev/null 2>&1 || { echo "::error::$LIB is missing"; exit 1; }
           done
@@ -185,6 +185,35 @@ jobs:
           name: ${{ env.APK_NAME }}-Android
           path: output/${{ env.APK_NAME }}.apk
           if-no-files-found: error
+
+      - name: Prepare pre-release
+        id: release
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          SHORT_SHA="${GITHUB_SHA::7}"
+          echo "tag=build-$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          echo "name=Funkin' Verade Android ($SHORT_SHA)" >> "$GITHUB_OUTPUT"
+          cp "output/$APK_NAME.apk" "output/$APK_NAME-$SHORT_SHA.apk"
+          {
+            echo "Automatic Android build of commit $GITHUB_SHA."
+            echo
+            echo "### Commit"
+            git log -1 --format='%s%n%n%b' "$GITHUB_SHA"
+          } > release_notes.md
+
+      - name: Publish pre-release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: ${{ steps.release.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          body_path: release_notes.md
+          prerelease: true
+          make_latest: false
+          files: output/${{ env.APK_NAME }}-*.apk
+          fail_on_unmatched_files: true
 
       - name: Upload build log
         if: failure()

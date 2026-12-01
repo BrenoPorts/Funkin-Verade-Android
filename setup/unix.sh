@@ -24,5 +24,5 @@ haxelib install hxdiscord_rpc 1.3.0
 haxelib install hxvlc 2.3.2 --skip-dependencies
 haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 0188d47c982913eb10fad7bd75f062ddfc680f4b
 haxelib git linc_luajit https://github.com/superpowers04/linc_luajit daf0664aee99aa8b8d6bdd1eda993a1c3a399067
-haxelib git android-manager https://github.com/BrenninhoTools/android-manager 5986cd6e747e8f9052e55b38adf92eb8cafd8e88
+haxelib git android-manager https://github.com/MultiSliceCrew/android-manager cd2b82541608382a49364baf687cf3f0cc831041
 pause
