@@ -244,10 +244,9 @@ class Main extends Sprite
 		if (fpsVar == null)
 			return;
 
-		var stage = Lib.current.stage;
-		var scale:Float = Math.max(1, Math.min(stage.stageWidth / FlxG.width, stage.stageHeight / FlxG.height)) * 1.35;
-		fpsVar.scaleX = fpsVar.scaleY = scale;
-		fpsVar.x = 10 * scale;
+		fpsVar.scaleX = fpsVar.scaleY = 1;
+		fpsVar.x = FlxG.game.x + 10;
+		fpsVar.offsetY = FlxG.game.y;
 	}
 	#end
 
