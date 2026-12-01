@@ -39,7 +39,7 @@ class MobileControls
 
 	public static function createBackButton(owner:FlxState, camera:FlxCamera):MobileButton
 	{
-		var button:MobileButton = new MobileButton('backButton', 'back', 'back', 0.65);
+		var button:MobileButton = new MobileButton('backButton', 'back', 'back', 0.7);
 		button.owner = owner;
 		button.setPosition(FlxG.width - button.width - MARGIN, FlxG.height - button.height - MARGIN);
 		button.cameras = [camera];

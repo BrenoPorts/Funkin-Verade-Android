@@ -166,7 +166,7 @@ class Main extends Sprite
 		#end
 		#end
 		FlxTransitionableState.skipNextTransIn = true;
-		addChild(new FlxGame(0, 0, trueInitialState, 60, 60, true, FlxG.save.data.fullscreen));
+		addChild(new FlxGame(#if mobile 1280, 720 #else 0, 0 #end, trueInitialState, 60, 60, true, FlxG.save.data.fullscreen));
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 		#if mobile mobile.MobileInput.init(); #end
 		#if android
@@ -271,7 +271,18 @@ class Main extends Sprite
 		Sys.println(errMsg);
 		Sys.println("Crash dump saved in " + Path.normalize(path));
 
+		#if android
+		var closed:Bool = false;
+		androidmanager.content.Interface.showAlert("Error!", errMsg + "\n\nLog: " + Path.normalize(Sys.getCwd() + path), "OK", () -> closed = true);
+		var waited:Float = 0;
+		while (!closed && waited < 60)
+		{
+			Sys.sleep(0.1);
+			waited += 0.1;
+		}
+		#else
 		Application.current.window.alert(errMsg, "Error!");
+		#end
 		#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 		Sys.exit(1);
 	}

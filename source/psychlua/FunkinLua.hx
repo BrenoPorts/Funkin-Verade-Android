@@ -55,6 +55,7 @@ class FunkinLua {
 	public static var customFunctions:Map<String, Dynamic> = new Map<String, Dynamic>();
 
 	public function new(scriptName:String) {
+		#if mobile mobile.LuaSource.init(); #end
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
 

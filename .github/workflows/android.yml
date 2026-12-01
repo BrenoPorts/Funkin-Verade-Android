@@ -154,6 +154,18 @@ jobs:
       - name: List Haxelibs
         run: haxelib list
 
+      - name: Use bundled Lua
+        run: |
+          set -euo pipefail
+          LUA_LIBS="$(haxelib libpath linc_luajit | head -n 1 | tr -d '\r')"
+          LUA_LIBS="${LUA_LIBS%/}/lib/lua/lib/Android"
+          mkdir -p "$LUA_LIBS"
+          for LIB in "$LUA_LIBS"/*.a; do
+            [ -e "$LIB" ] || continue
+            printf '!<arch>\n' > "$LIB"
+          done
+          ls -la "$LUA_LIBS"
+
       - name: Configure Android
         run: |
           haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
