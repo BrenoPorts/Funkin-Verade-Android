@@ -127,7 +127,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			return;
 		}
 
-		touchList(grpOptions.members, curSelected, function(change:Int) changeSelection(change));
+		touchOptionList(grpOptions.members, [for (box in checkboxGroup.members) (box : flixel.FlxBasic)].concat([for (text in grpTexts.members) (text : flixel.FlxBasic)]), curSelected, function(change:Int) changeSelection(change), curOption != null && curOption.type == BOOL);
 
 		if (controls.UI_UP_P)
 		{

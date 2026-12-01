@@ -172,6 +172,7 @@ class Main extends Sprite
 		#if android
 		androidmanager.view.Window.keepScreenOn = true;
 		androidmanager.view.Window.immersive = true;
+		mobile.AndroidVolume.init();
 		#end
 
 		fpsVar = new FPSCounter(10, 3);
@@ -181,6 +182,10 @@ class Main extends Sprite
 		fpsVar.visible = ClientPrefs.data.showFPS;
 
 		FlxG.signals.gameResized.add((_, _) -> resizeFix()); // shader coords fix
+		#if mobile
+		FlxG.signals.gameResized.add((_, _) -> scaleFPS());
+		scaleFPS();
+		#end
 		FlxG.signals.preGameReset.add(() -> 
 		{ // "Cannot render destroyed graphic" fix
 			final tracked:Array<String> = Paths.localTrackedAssets.copy();
@@ -233,6 +238,19 @@ class Main extends Sprite
 	}
 
 	@:privateAccess
+	#if mobile
+	static function scaleFPS():Void
+	{
+		if (fpsVar == null)
+			return;
+
+		var stage = Lib.current.stage;
+		var scale:Float = Math.max(1, Math.min(stage.stageWidth / FlxG.width, stage.stageHeight / FlxG.height)) * 1.35;
+		fpsVar.scaleX = fpsVar.scaleY = scale;
+		fpsVar.x = 10 * scale;
+	}
+	#end
+
 	inline function resetSpriteCache(sprite:Sprite)
 	{
 		sprite.__cacheBitmap = null;

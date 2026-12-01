@@ -171,6 +171,9 @@ class MainMenuState extends MusicBeatState
 
 		super.create();
 		addMobileMenu();
+		#if mobile
+		backButton.alpha = 0.3;
+		#end
 		#if DISCORD_ALLOWED DiscordClient.changePresence("Choosing a Menu", "Menu Selection", true); #end
 
 		var bg:FlxSprite = new FlxSprite(0, 0, Paths.image('menuBG'));
@@ -304,14 +307,22 @@ class MainMenuState extends MusicBeatState
 		else if (FlxG.keys.justPressed.ANY || (!CoolUtil.pointsAreEqual(curMousePos, lastMousePos) || FlxG.mouse.justPressed)) controls.controllerMode = false;
 
 		controllerCursor.visible = deivHitbox.visible && controls.controllerMode;
+		#if mobile
+		FlxG.mouse.visible = false;
+		final deivMouseCheck:Bool = deivHitbox.visible && touchTap(deivHitbox, 'deiv');
+		#else
 		FlxG.mouse.visible = deivHitbox.visible && !controls.controllerMode;
 		final deivMouseCheck:Bool = !controls.controllerMode ? (FlxG.mouse.visible && FlxG.mouse.overlaps(deivHitbox) && FlxG.mouse.justPressed) : (controllerCursor.visible && controllerCursor.overlaps(deivHitbox) && controls.ACCEPT);
+		#end
 
-		touchList(menuItems.members, curSelected, function(change:Int)
+		if (!deivMouseCheck)
 		{
-			FlxG.sound.play(Paths.sound('scrollMenu'));
-			changeItem(change);
-		});
+			touchList(menuItems.members, curSelected, function(change:Int)
+			{
+				FlxG.sound.play(Paths.sound('scrollMenu'));
+				changeItem(change);
+			});
+		}
 
 		var up_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_up']) || FlxG.gamepads.anyJustPressed(DPAD_UP) #if mobile || controls.UI_UP_P #end;
 		var down_p:Bool = FlxG.keys.anyJustPressed(controls.keyboardBinds['ui_down']) || FlxG.gamepads.anyJustPressed(DPAD_DOWN) #if mobile || controls.UI_DOWN_P #end;

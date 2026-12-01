@@ -257,6 +257,7 @@ class ClientPrefs {
 	}
 	public static function toggleVolumeKeys(?turnOn:Bool = true)
 	{
+		#if android turnOn = false; #end
 		FlxG.sound.muteKeys = turnOn ? TitleState.muteKeys : null;
 		FlxG.sound.volumeDownKeys = turnOn ? TitleState.volumeDownKeys : null;
 		FlxG.sound.volumeUpKeys = turnOn ? TitleState.volumeUpKeys : null;

@@ -145,7 +145,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 	var holdValue:Float = 0;
 	override function update(elapsed:Float)
 	{
-		touchList(grpOptions.members, curSelected, function(change:Int) changeSelection(change));
+		touchOptionList(grpOptions.members, [for (box in checkboxGroup.members) (box : flixel.FlxBasic)].concat([for (text in grpTexts.members) (text : flixel.FlxBasic)]), curSelected, function(change:Int) changeSelection(change), curOption != null && curOption.type == BOOL);
 
 		if (controls.UI_UP_P)
 			changeSelection(-1);

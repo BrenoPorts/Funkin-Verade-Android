@@ -80,6 +80,13 @@ class MusicBeatSubstate extends flixel.FlxSubState
 		#end
 	}
 
+	public function touchOptionList(labels:Array<Dynamic>, extras:Array<Dynamic>, selected:Int, change:Int->Void, isToggle:Bool):Void
+	{
+		#if mobile
+		mobile.MobileControls.handleOptionList(this, cast labels, cast extras, selected, change, isToggle);
+		#end
+	}
+
 	public function touchTap(?object:flixel.FlxBasic, key:String):Bool
 	{
 		#if mobile

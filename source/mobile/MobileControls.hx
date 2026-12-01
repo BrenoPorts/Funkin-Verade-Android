@@ -78,6 +78,39 @@ class MobileControls
 			change(index - selected);
 	}
 
+	public static function handleOptionList(owner:FlxState, labels:Array<FlxBasic>, extras:Array<FlxBasic>, selected:Int, change:Int->Void, isToggle:Bool):Void
+	{
+		if (owner != MobileInput.topState())
+			return;
+
+		var items:Array<FlxBasic> = [];
+		var indices:Array<Int> = [];
+		for (i in 0...labels.length)
+		{
+			items.push(labels[i]);
+			indices.push(i);
+		}
+		for (extra in extras)
+		{
+			if (extra == null)
+				continue;
+			items.push(extra);
+			indices.push(extra.ID);
+		}
+
+		var hit:Int = TouchUtil.tappedIndex(items, TouchUtil.getStateCamera(owner));
+		if (hit == -1)
+			return;
+
+		var index:Int = indices[hit];
+		if (index != selected)
+			change(index - selected);
+		else if (isToggle)
+			MobileInput.inject('accept');
+		else
+			MobileInput.inject(TouchUtil.lastTapOffsetX < 0 ? 'ui_left' : 'ui_right');
+	}
+
 	public static function handleTap(owner:FlxState, ?object:FlxBasic, key:String):Bool
 	{
 		if (owner != MobileInput.topState() || !TouchUtil.tapped(object, TouchUtil.getStateCamera(owner)))

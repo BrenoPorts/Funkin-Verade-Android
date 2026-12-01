@@ -6,6 +6,8 @@ import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxObject;
 import flixel.FlxSprite;
+import flixel.group.FlxSpriteGroup;
+import flixel.math.FlxRect;
 import flixel.input.touch.FlxTouch;
 import flixel.math.FlxPoint;
 
@@ -22,7 +24,11 @@ class TouchUtil
 	public static var tapDistance:Float = 40;
 	public static var tapPadding:Float = 24;
 
+	public static var lastTapOffsetX(default, null):Float = 0;
+
 	static var point:FlxPoint = FlxPoint.get();
+	static var rect:FlxRect = FlxRect.get();
+	static var lastOffsetX:Float = 0;
 
 	public static var verticalStep:Float = 70;
 	public static var horizontalStep:Float = 110;
@@ -131,11 +137,27 @@ class TouchUtil
 		var px:Float = point.x - camera.scroll.x;
 		var py:Float = point.y - camera.scroll.y;
 
-		target.getScreenPosition(point, camera);
-		var left:Float = point.x;
-		var top:Float = point.y;
-		var right:Float = left + target.width;
-		var bottom:Float = top + target.height;
+		var left:Float;
+		var top:Float;
+		var right:Float;
+		var bottom:Float;
+		if ((object is FlxSprite) && !(object is FlxSpriteGroup) && (cast object : FlxSprite).frameWidth > 0)
+		{
+			(cast object : FlxSprite).getScreenBounds(rect, camera);
+			left = rect.left;
+			top = rect.top;
+			right = rect.right;
+			bottom = rect.bottom;
+		}
+		else
+		{
+			target.getScreenPosition(point, camera);
+			left = point.x;
+			top = point.y;
+			right = left + target.width;
+			bottom = top + target.height;
+		}
+		lastOffsetX = px - (left + right) / 2;
 
 		var dx:Float = Math.max(Math.max(left - px, 0), px - right);
 		var dy:Float = Math.max(Math.max(top - py, 0), py - bottom);
@@ -177,6 +199,7 @@ class TouchUtil
 				{
 					bestDistance = distance;
 					best = i;
+					lastTapOffsetX = lastOffsetX;
 				}
 			}
 			if (best != -1)

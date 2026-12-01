@@ -88,6 +88,11 @@
 	<!--Mobile stuff needed-->
 	<haxelib name="android-manager" if="android"/>
 
+	<section if="android">
+		<templatePath name="project/android/templates" />
+		<java path="project/android/java" />
+	</section>
+
 	<haxedef name="DISCORD_DISABLE_IO_THREAD" if="hxdiscord_rpc" /> <!-- Disable Discord IO Thread -->
 	<haxedef name="NO_PRECOMPILED_HEADERS" 		if="linux" />
 
