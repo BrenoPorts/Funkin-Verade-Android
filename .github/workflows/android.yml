@@ -52,7 +52,7 @@ jobs:
           echo "haxelib=haxelib-$REV-${{ runner.os }}-$HAXE_VERSION-$LIBS_HASH" >> "$GITHUB_OUTPUT"
           echo "hxcpp=hxcpp-$REV-android-$NDK_VERSION-$LIBS_HASH" >> "$GITHUB_OUTPUT"
           echo "gradle=gradle-$REV-${{ runner.os }}" >> "$GITHUB_OUTPUT"
-          echo "sprites=sprites-$REV-${{ hashFiles('assets/**/*.png', 'tools/optimize_assets.py') }}" >> "$GITHUB_OUTPUT"
+          echo "assets=assets-$REV-${{ hashFiles('assets/**', 'tools/optimize_assets.py') }}" >> "$GITHUB_OUTPUT"
           echo "HXCPP_COMPILE_CACHE=$RUNNER_TEMP/hxcpp_cache" >> "$GITHUB_ENV"
           echo "HXCPP_COMPILE_THREADS=$(nproc)" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/hxcpp_cache"
@@ -172,26 +172,34 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Restore optimized sprites
-        id: cache-sprites
+      - name: Restore optimized assets
+        id: cache-assets
         uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/sprite_cache
-          key: ${{ steps.keys.outputs.sprites }}
+          path: ${{ runner.temp }}/asset_cache
+          key: ${{ steps.keys.outputs.assets }}
           restore-keys: |
-            sprites-${{ steps.keys.outputs.rev }}-
+            assets-${{ steps.keys.outputs.rev }}-
 
-      - name: Optimize sprites and shaders
+      - name: Optimize assets
         run: |
-          python -m pip install --disable-pip-version-check -q pyoxipng==9.1.1
-          python tools/optimize_assets.py --assets assets --source source --cache "$RUNNER_TEMP/sprite_cache" --prune
+          set -euo pipefail
+          command -v ffmpeg > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
+          python -m pip install --disable-pip-version-check -q pyoxipng==9.1.1 imagequant==1.1.6 pillow==12.3.0
+          python tools/optimize_assets.py --assets assets --source source --cache "$RUNNER_TEMP/asset_cache" --prune | tee optimize.log
+          {
+            echo '### Asset optimization'
+            echo '```'
+            cat optimize.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Save optimized sprites
-        if: steps.cache-sprites.outputs.cache-hit != 'true'
+      - name: Save optimized assets
+        if: steps.cache-assets.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: ${{ runner.temp }}/sprite_cache
-          key: ${{ steps.keys.outputs.sprites }}
+          path: ${{ runner.temp }}/asset_cache
+          key: ${{ steps.keys.outputs.assets }}
 
       - name: Configure Android
         run: |
